@@ -1242,7 +1242,10 @@ status_t RestoreconRecursive(const std::string& path) {
     android::base::SetProperty(kRestoreconString, "");
     android::base::SetProperty(kRestoreconString, path);
 
-    android::base::WaitForProperty(kRestoreconString, path);
+    using namespace std::chrono_literals;
+    if (!android::base::WaitForProperty(kRestoreconString, path, 5s)) {
+        LOG(WARNING) << "Timed out waiting for restorecon of " << path;
+    }
 
     LOG(DEBUG) << "Finished restorecon of " << path;
     return OK;
